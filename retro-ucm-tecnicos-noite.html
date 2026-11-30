@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Retro UCM</title>
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eef2f4; --surface:#ffffff; --ink:#1d2a33; --muted:#5c6b75; --line:#cfd8de; --accent:#1f6f78; --accent-ink:#ffffff; --done:#2e7d4f;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12191d; --surface:#1b252b; --ink:#e6eef2; --muted:#9fb0ba; --line:#33434c; --accent:#5fb7c0; --accent-ink:#0d1a1d; --done:#62c28a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12191d; --surface:#1b252b; --ink:#e6eef2; --muted:#9fb0ba; --line:#33434c; --accent:#5fb7c0; --accent-ink:#0d1a1d; --done:#62c28a;
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Serif 4",Georgia,"Times New Roman",serif;line-height:1.5}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.bar-in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px;font-family:system-ui,sans-serif;font-size:.9rem}
+.track{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--done);transition:width .25s}
+main{max-width:680px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.7rem;margin:.2em 0 .3em}
+.sub{font-size:1.15rem;margin:0 0 .4em}
+.lead{color:var(--muted);margin:0 0 24px;font-family:system-ui,sans-serif;font-size:.95rem}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 14px}
+.q.done{border-left:4px solid var(--done)}
+.q label{display:block;font-size:1.05rem;margin-bottom:10px}
+.q label b{font-weight:700}
+.n{color:var(--muted);font-family:system-ui,sans-serif;font-size:.85rem;margin-right:6px}
+textarea{width:100%;min-height:92px;resize:vertical;padding:10px;font:1rem/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+textarea:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sel{display:block;margin:0 0 12px;font:.95rem system-ui,sans-serif}
+.sel span{display:block;margin-bottom:4px;color:var(--muted)}
+.sel select{width:100%;padding:10px;font:1rem system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.q .chip{position:relative;display:inline-flex;align-items:center;gap:6px;margin:0;font:.92rem/1.3 system-ui,sans-serif;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.q .chip:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.q .chip:has(input:checked)::before{content:"✓"}
+.q .chip:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;font-family:system-ui,sans-serif}
+button{font:inherit;font-weight:600;padding:11px 18px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button.sec{background:transparent;color:var(--accent)}
+#out{display:none;width:100%;min-height:220px;margin-top:16px}
+#msg{align-self:center;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in"><span id="count">0 de 45</span><div class="track"><div id="fill"></div></div></div></div>
+<main>
+<h1>Retro UCM</h1>
+<p class="sub">Retrospectiva da nossa equipe durante esse ano de 2026</p>
+<p class="lead">Em cada pergunta, é permitido marcar uma ou mais opções.</p>
+<form id="f" onsubmit="return false"></form>
+<div class="actions">
+  <button type="button" id="send">Enviar respostas</button>
+  <button type="button" class="sec" id="copy">Copiar todas as respostas</button>
+  <button type="button" class="sec" id="clear">Limpar formulário</button>
+  <span id="msg" role="status"></span>
+</div>
+<textarea id="out" readonly aria-label="Todas as respostas"></textarea>
+</main>
+<script>
+var NOMES = ["ANA PAULA", "EMILAINE", "JULIANA", "JULIANO", "MARAISA", "RONIERY", "ROSANA", "VALÉRIA"];
+var OPCOES=["acolhedor (a)","comunicativo (a)","proativo (a)","parceiro (a)","resiliente","ético (a)","multitarefas","anjo do plantão (aparece pra ajudar na hora H)","motorzinho da equipe (sempre colocando a equipe pra frente)","rei/rainha do cafezinho (sempre pronto pra uma prosa na copa)","empático (a)","atencioso (a)","comprometido (a)","inovador (a)","determinado (a)","organizado (a)","habilidoso (a)","humanizado (a)","solícito (a)","resolutivo (a)","persistente"];
+var PERG42="Quem foi o profissional que mais te inspirou no ano de 2026?";
+var CATS=[
+{k:"enfermeiro",t:"Enfermeiro",nomes:["ANA PAULA", "EMILAINE", "JULIANA", "JULIANO", "MARAISA", "RONIERY", "ROSANA", "VALÉRIA"]},
+{k:"tecnico",t:"Téc. Enfermagem",nomes:["ANANIAS", "BELCHIOR", "EDILENE", "EDILSON", "ELIANE", "FABIANA", "GRACIELE", "IVANA", "JAQUELINE", "KÁTIA", "LEIDIANE", "LETÍCIA", "MARISTELA", "RAQUEL", "RENATA", "RODRIGO", "SOLANGE", "VALÉRIA OLIVEIRA", "WILLIANA"]}
+];
+var KEY="retro-ucm-tecnicos-noite-v1", dados={};
+try{dados=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){dados={}}
+var f=document.getElementById("f");
+NOMES.forEach(function(nome,i){
+  var d=document.createElement("div");d.className="q";d.id="q"+(i+1);
+  var l=document.createElement("label");l.htmlFor="t"+i;
+  l.innerHTML='<span class="n">'+(i+1)+'.</span>Como você descreveria <b></b>?';
+  l.querySelector("b").textContent=nome;
+  l.id="l"+i;d.setAttribute("role","group");d.setAttribute("aria-labelledby","l"+i);
+  var w=document.createElement("div");w.className="opts";
+  var sel=Array.isArray(dados[i])?dados[i]:[];
+  OPCOES.forEach(function(op){
+    var c=document.createElement("label");c.className="chip";
+    var x=document.createElement("input");x.type="checkbox";x.value=op;x.checked=sel.indexOf(op)>-1;
+    x.addEventListener("change",function(){
+      dados[i]=Array.prototype.filter.call(w.querySelectorAll("input"),function(k){return k.checked}).map(function(k){return k.value});
+      salvar();atualizar();
+    });
+    c.appendChild(x);c.appendChild(document.createTextNode(op));w.appendChild(c);
+  });
+  d.appendChild(l);d.appendChild(w);f.appendChild(d);
+});
+(function(){
+  var d=document.createElement("div");d.className="q";d.id="q"+(NOMES.length+1);
+  d.setAttribute("role","group");d.setAttribute("aria-labelledby","l42");
+  var l=document.createElement("div");l.id="l42";l.style.marginBottom="10px";l.style.fontSize="1.05rem";
+  l.innerHTML='<span class="n">'+(NOMES.length+1)+'.</span><b></b>';l.querySelector("b").textContent=PERG42;
+  d.appendChild(l);
+  CATS.forEach(function(c){
+    var lb=document.createElement("label");lb.className="sel";
+    var sp=document.createElement("span");sp.textContent=c.t;
+    var se=document.createElement("select");se.id="s_"+c.k;
+    var o0=document.createElement("option");o0.value="";
+    o0.textContent=c.nomes.length?"Selecione":"Nenhum nome cadastrado ainda";se.appendChild(o0);
+    c.nomes.forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n;se.appendChild(o)});
+    se.value=(dados.insp&&dados.insp[c.k])||"";
+    se.addEventListener("change",function(){dados.insp=dados.insp||{};dados.insp[c.k]=se.value;salvar();atualizar()});
+    lb.appendChild(sp);lb.appendChild(se);d.appendChild(lb);
+  });
+  f.appendChild(d);
+})();
+function salvar(){try{localStorage.setItem(KEY,JSON.stringify(dados))}catch(e){}}
+function atualizar(){
+  var n=0;
+  NOMES.forEach(function(_,i){
+    var ok=(dados[i]||[]).length>0;
+    if(ok)n++;
+    document.getElementById("q"+(i+1)).classList.toggle("done",ok);
+  });
+  var ins=CATS.some(function(c){return dados.insp&&dados.insp[c.k]});
+  if(ins)n++;
+  document.getElementById("q"+(NOMES.length+1)).classList.toggle("done",ins);
+  var T=NOMES.length+1;
+  document.getElementById("count").textContent=n+" de "+T;
+  document.getElementById("fill").style.width=(n/T*100)+"%";
+}
+function texto(){
+  var a=NOMES.map(function(nome,i){
+    return "Como você descreveria "+nome+"?\n"+((dados[i]||[]).join(", ")||"(sem resposta)");
+  });
+  a.push(PERG42+"\n"+CATS.map(function(c){return c.t+": "+((dados.insp&&dados.insp[c.k])||"-")}).join("\n"));
+  return a.join("\n\n");
+}
+document.getElementById("copy").onclick=function(){
+  var s=texto(),o=document.getElementById("out"),m=document.getElementById("msg");
+  o.value=s;o.style.display="block";
+  function manual(){o.focus();o.select();m.textContent="Selecione e copie o texto abaixo."}
+  try{
+    navigator.clipboard.writeText(s).then(function(){m.textContent="Respostas copiadas."},manual);
+  }catch(e){manual()}
+};
+document.getElementById("clear").onclick=function(){
+  if(!confirm("Apagar todas as respostas?"))return;
+  dados={};salvar();
+  document.querySelectorAll("#f input").forEach(function(c){c.checked=false});
+  document.querySelectorAll("#f select").forEach(function(x){x.value=""});
+  document.getElementById("out").style.display="none";
+  document.getElementById("msg").textContent="Formulário limpo.";
+  atualizar();
+};
+atualizar();
+
+var SUPABASE_URL="COLE_AQUI_A_URL_DO_PROJETO";   // ex.: https://abcdxyz.supabase.co (sem barra no final)
+var SUPABASE_ANON_KEY="COLE_AQUI_A_ANON_KEY";    // chave pública: sb_publishable_... (ou a anon antiga, eyJ...)
+var TABELA="respostas_tecnicos_noite",msg=document.getElementById("msg"),btn=document.getElementById("send"),JA="retro-ucm-tecnicos-noite-enviado";
+function aviso(t){msg.textContent=t}
+function cab(){var h={"apikey":SUPABASE_ANON_KEY,"Content-Type":"application/json","Prefer":"return=minimal"};if(SUPABASE_ANON_KEY.indexOf("eyJ")===0)h["Authorization"]="Bearer "+SUPABASE_ANON_KEY;return h}
+try{if(localStorage.getItem(JA)){btn.disabled=true;aviso("Este navegador já enviou as respostas. Obrigado!")}}catch(e){}
+btn.onclick=async function(){
+  if(SUPABASE_URL.indexOf("COLE_AQUI")===0){aviso("Configure SUPABASE_URL e SUPABASE_ANON_KEY no código.");return}
+  var r={respostas:{},inspirou_enfermeiro:null,inspirou_tecnico:null,inspirou_admin:null};
+  NOMES.forEach(function(n,i){r.respostas[n]=(dados[i]||[]).slice()});
+  r.inspirou_enfermeiro=(dados.insp&&dados.insp.enfermeiro)||null;
+  r.inspirou_tecnico=(dados.insp&&dados.insp.tecnico)||null;
+  r.inspirou_admin=(dados.insp&&dados.insp.admin)||null;
+  btn.disabled=true;aviso("Enviando...");
+  try{
+    var res=await fetch(SUPABASE_URL+"/rest/v1/"+TABELA,{method:"POST",
+      headers:cab(),
+      body:JSON.stringify(r)});
+    if(!res.ok)throw new Error(res.status);
+    try{localStorage.setItem(JA,"1")}catch(e){}
+    aviso("Respostas enviadas. Obrigado!");
+  }catch(e){btn.disabled=false;aviso("Não foi possível enviar agora. Verifique a conexão e tente de novo.")}
+};
+</script>
+</body>
+</html>
