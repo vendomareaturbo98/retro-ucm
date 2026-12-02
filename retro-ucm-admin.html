@@ -161,8 +161,8 @@ document.getElementById("clear").onclick=function(){
 };
 atualizar();
 
-var SUPABASE_URL="COLE_AQUI_A_URL_DO_PROJETO";   // ex.: https://abcdxyz.supabase.co (sem barra no final)
-var SUPABASE_ANON_KEY="COLE_AQUI_A_ANON_KEY";    // chave pública: sb_publishable_... (ou a anon antiga, eyJ...)
+var SUPABASE_URL="https://dhqexianpxcbqffnwhcd.supabase.co";   // ex.: https://abcdxyz.supabase.co (sem barra no final)
+var SUPABASE_ANON_KEY="sb_publishable_tU4WZrFSddyyfdYmmLV1Kg_IrrKmd7c";    // chave pública: sb_publishable_... (ou a anon antiga, eyJ...)
 var TABELA="respostas_enfermeiros",msg=document.getElementById("msg"),btn=document.getElementById("send"),JA="retro-ucm-enfermeiros-enviado";
 function aviso(t){msg.textContent=t}
 function cab(){var h={"apikey":SUPABASE_ANON_KEY,"Content-Type":"application/json","Prefer":"return=minimal"};if(SUPABASE_ANON_KEY.indexOf("eyJ")===0)h["Authorization"]="Bearer "+SUPABASE_ANON_KEY;return h}
